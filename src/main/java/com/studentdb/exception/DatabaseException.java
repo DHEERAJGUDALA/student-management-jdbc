@@ -1,4 +1,10 @@
 package com.studentdb.exception;
+public class DatabaseException extends RuntimeException {
+    public DatabaseException(String message) {
+        super(message);
+    }
 
-public class DatabaseException {
+    public DatabaseException(String message, Throwable cause) {
+        super(message, cause);
+    }
 }
