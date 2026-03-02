@@ -1,34 +1,17 @@
 package com.studentdb;
-import java.io.IOException;
-import java.io.InputStream;
+import com.studentdb.config.DatabaseConfig;
+import javax.sql.DataSource;
 import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.ResultSet;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Properties;
 public class App {
     public static void main(String[] args) {
-        // Step 1: Load config from properties file
-        Properties props = new Properties();
-        try (InputStream input = App.class.getClassLoader().getResourceAsStream("database.properties")) {
-            if (input == null) {
-                System.out.println("database.properties not found!");
-                return;
-            }
-            props.load(input);
-        } catch (IOException e) {
-            System.out.println("Error reading properties: " + e.getMessage());
-            return;
-        }
-        String url = props.getProperty("db.url");
-        String username = props.getProperty("db.username");
-        String password = props.getProperty("db.password");
-        // Step 2: Connect and query
-        try (Connection conn = DriverManager.getConnection(url, username, password)) {
-            System.out.println("Connected to PostgreSQL successfully!");
+        DataSource dataSource = DatabaseConfig.getDataSource();
+        // Borrow a connection from the pool
+        try (Connection conn = dataSource.getConnection()) {
+            System.out.println("Connected via HikariCP!");
             System.out.println("Database: " + conn.getCatalog());
-            // Step 3: Run a simple query
             String sql = "SELECT COUNT(*) AS total FROM students";
             try (PreparedStatement stmt = conn.prepareStatement(sql);
                  ResultSet rs = stmt.executeQuery()) {
@@ -37,7 +20,10 @@ public class App {
                 }
             }
         } catch (SQLException e) {
-            System.out.println("Connection failed: " + e.getMessage());
+            System.out.println("Query failed: " + e.getMessage());
+        } finally {
+            // Shutdown the pool when the app exits
+            DatabaseConfig.close();
         }
     }
 }
