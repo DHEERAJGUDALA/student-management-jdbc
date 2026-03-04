@@ -122,15 +122,6 @@ CREATE TABLE students (
 - **`CHECK` constraint on age** — business rule enforced at DB layer.
 - **`created_at` / `updated_at`** — audit columns. In production, always know when records were created/modified. Non-negotiable.
 
-### Credentials file: `src/main/resources/database.properties`
-```properties
-db.url=jdbc:postgresql://localhost:5432/student_management
-db.username=postgres
-db.password=YOUR_PASSWORD
-```
-
-**NEVER commit credentials to git.** Add `*.properties` to `.gitignore`.
-
 ### JDBC URL breakdown:
 ```
 jdbc:postgresql://localhost:5432/student_management
